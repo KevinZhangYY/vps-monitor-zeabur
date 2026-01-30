@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model AppUser {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  password  String
+  name      String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("app_users")
+}
+
+model Vps {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  name       String
+  host       String?
+  tags       String?
+  lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("vps")
+}
+
+model InstallToken {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vpsId     String   @map("vps_id") @db.Uuid
+  tokenHash String   @map("token_hash")
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("install_tokens")
+}
+
+model MetricPoint {
+  id      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  vpsId   String   @map("vps_id") @db.Uuid
+  ts      DateTime @db.Timestamptz(6)
+  metrics Json
+
+  @@map("metric_points")
+}
+
+model AlertRule {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  vpsId     String?  @map("vps_id") @db.Uuid
+  type      String
+  config    Json
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("alert_rules")
+}
+
+model AlertEvent {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ruleId         String   @map("rule_id") @db.Uuid
+  vpsId          String   @map("vps_id") @db.Uuid
+  status         String
+  startedAt      DateTime @map("started_at") @db.Timestamptz(6)
+  endedAt        DateTime? @map("ended_at") @db.Timestamptz(6)
+  acknowledgedAt DateTime? @map("acknowledged_at") @db.Timestamptz(6)
+
+  @@map("alert_events")
+}

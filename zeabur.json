@@ -1,0 +1,16 @@
+{
+  "services": [
+    {
+      "name": "api-service",
+      "dir": "apps/api",
+      "type": "nodejs"
+    },
+    {
+      "name": "web-service",
+      "dir": "apps/web",
+      "type": "static",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist"
+    }
+  ]
+}
